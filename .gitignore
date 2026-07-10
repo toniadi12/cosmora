@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Builds
+app/.next/
+app/out/
+api/dist/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Runtime artifacts
+api/uploads/*
+!api/uploads/.gitkeep
+*.log
+*.err
+
+# Design handoff assets (not part of the codebase)
+lms-wireframe-design/
+*.zip
+
+# Tooling
+.claude/
+.DS_Store
+
+# AI tooling artifacts
+app/.agents/
+app/skills-lock.json
+
+# Internal docs (PRD, QA, planning) — not for public repo
+docs/

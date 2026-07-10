@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens ──────────────────────────────────────────── */
+@theme inline {
+  /* Colors */
+  --color-forest-dark:    #2D3630;
+  --color-forest-mid:     #4a5e52;
+  --color-forest-deep:    #3a5040;
+  --color-teal-muted:     #576660;
+  --color-white-off:      #FDFEFD;
+  --color-surface-light:  #F4F5F4;
+  --color-border-light:   #EDEFEE;
+  --color-border-mid:     #CCD0CE;
+  --color-text-secondary: #868B86;
+  --color-text-tertiary:  #A0A6A3;
+
+  /* Typography */
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+
+  /* Shadows */
+  --shadow-flat: 0 0 0 1px #CCD0CE;
+  --shadow-low:  0 1px 4px rgba(45, 54, 48, 0.07);
+  --shadow-mid:  0 2px 12px rgba(45, 54, 48, 0.10);
+  --shadow-high: 0 8px 32px rgba(45, 54, 48, 0.18);
+
+  /* Border Radius */
+  --radius-badge:  4px;
+  --radius-btn:    8px;
+  --radius-item:   10px;
+  --radius-card:   14px;
+  --radius-panel:  16px;
+  --radius-pill:   100px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--color-surface-light);
+  color: var(--color-forest-dark);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scroll Reveal ──────────────────────────────────────────── */
+[data-anim] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+[data-anim].in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Landing Hero Animations ────────────────────────────────── */
+@keyframes word-rise {
+  0%   { transform: translateY(115%); opacity: 0; filter: blur(8px); }
+  55%  { opacity: 1; filter: blur(0); }
+  100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.word-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.word-rise {
+  display: inline-block;
+  animation: word-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-rise {
+  animation: rise 0.8s ease both;
+}
+
+/* ─── Cinematic Hero (Three.js) ──────────────────────────────── */
+@keyframes ch-wordRise {
+  from { transform: translateY(110%); opacity: 0; filter: blur(5px); }
+  55%  { opacity: 1; filter: blur(0); }
+  to   { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+@keyframes ch-fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ch-scrollPulse {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50%      { opacity: 0.8; transform: translateY(8px); }
+}

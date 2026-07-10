@@ -1,0 +1,9 @@
+export { Nav } from "./Nav";
+export { Hero } from "./Hero";
+export { LogoStrip } from "./LogoStrip";
+export { Features } from "./Features";
+export { Showcase } from "./Showcase";
+export { HowItWorks } from "./HowItWorks";
+export { Stats } from "./Stats";
+export { CtaFooter } from "./CtaFooter";
+export { ScrollReveal } from "./ScrollReveal";

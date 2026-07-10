@@ -1,0 +1,360 @@
+// Cosmora LMS — Prisma schema
+// Normalisasi dari entitas domain (lihat src/types). Menggantikan mock data bertahap.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────
+enum Role {
+  super_admin
+  company_admin
+  manager
+  employee
+  instructor
+}
+
+enum UserStatus {
+  active
+  inactive
+  suspended
+}
+
+enum Plan {
+  Starter
+  Business
+  Enterprise
+}
+
+enum CourseStatus {
+  draft
+  published
+}
+
+enum LessonType {
+  video
+  text
+  pdf
+  quiz
+}
+
+enum LessonState {
+  locked
+  active
+  completed
+}
+
+enum EnrollmentStatus {
+  not_started
+  in_progress
+  completed
+}
+
+enum InvoiceStatus {
+  pending
+  paid
+}
+
+enum LibraryType {
+  video
+  pdf
+  slide
+  image
+}
+
+enum AssessmentSource {
+  self
+  manager
+  quiz
+}
+
+// ─── Models ──────────────────────────────────────────────
+model Company {
+  id           String        @id @default(cuid())
+  name         String
+  industry     String?
+  website      String?
+  logoUrl      String?
+  settings     Json          @default("{}")
+  plan         Plan          @default(Starter)
+  users        User[]
+  courses      Course[]
+  invoices     Invoice[]
+  libraryItems LibraryItem[]
+
+  competencies           Competency[]
+  competencyRequirements CompetencyRequirement[]
+  createdAt    DateTime      @default(now())
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         Role         @default(employee)
+  status       UserStatus   @default(active)
+  department   String?
+  jobTitle     String?
+  avatarColor  String?
+  lastLoginAt  DateTime?
+  company      Company?     @relation(fields: [companyId], references: [id])
+  companyId    String?
+
+  // Sebagai manager: anggota tim yang dipimpin
+  reports      User[]       @relation("TeamManager")
+  manager      User?        @relation("TeamManager", fields: [managerId], references: [id])
+  managerId    String?
+
+  // Sebagai instructor
+  taughtCourses Course[]    @relation("CourseInstructor")
+
+  enrollments   Enrollment[]
+  certificates  Certificate[]
+  quizAttempts  QuizAttempt[]
+
+  assessments      CompetencyAssessment[] @relation("assessmentsSubject")
+  assessmentsGiven CompetencyAssessment[] @relation("assessmentsGiven")
+  createdAt     DateTime    @default(now())
+
+  @@index([companyId])
+  @@index([managerId])
+}
+
+model Course {
+  id           String        @id @default(cuid())
+  title        String
+  category     String
+  description  String?
+  thumbnail    String
+  status       CourseStatus  @default(draft)
+  durationMin  Int           @default(0)
+  passingScore Int           @default(70)
+
+  company      Company?      @relation(fields: [companyId], references: [id])
+  companyId    String?
+  instructor   User?         @relation("CourseInstructor", fields: [instructorId], references: [id])
+  instructorId String?
+
+  modules      Module[]
+  enrollments  Enrollment[]
+  certificates Certificate[]
+  quiz         Quiz?
+  competencies CourseCompetency[]
+  createdAt    DateTime      @default(now())
+
+  @@index([companyId])
+  @@index([instructorId])
+}
+
+model Module {
+  id       String   @id @default(cuid())
+  title    String
+  order    Int      @default(0)
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId String
+  lessons  Lesson[]
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id          String      @id @default(cuid())
+  title       String
+  type        LessonType  @default(video)
+  durationMin Int         @default(0)
+  order       Int         @default(0)
+  videoUrl    String?
+  module      Module      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  moduleId    String
+
+  progress LessonProgress[]
+
+  @@index([moduleId])
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId  String
+  progress  Int              @default(0)
+  status    EnrollmentStatus @default(not_started)
+  dueAt     DateTime?
+  createdAt DateTime         @default(now())
+
+  lessonProgress LessonProgress[]
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id           String     @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  lesson       Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lessonId     String
+  completedAt  DateTime   @default(now())
+
+  @@unique([enrollmentId, lessonId])
+  @@index([lessonId])
+}
+
+model Quiz {
+  id           String     @id @default(cuid())
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId     String     @unique
+  passingScore Int        @default(70)
+  maxAttempts  Int        @default(3)
+  timeLimitMin Int        @default(20)
+  shuffle      Boolean    @default(true)
+  questions    Question[]
+  attempts     QuizAttempt[]
+}
+
+model Question {
+  id           String   @id @default(cuid())
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId       String
+  text         String
+  options      String[]
+  correctIndex Int      @default(0)
+  order        Int      @default(0)
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  score     Int
+  passed    Boolean
+  answers   Int[]
+  createdAt DateTime @default(now())
+
+  @@index([quizId, userId])
+}
+
+model Certificate {
+  id       String   @id @default(cuid())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId String
+  score    Int
+  issuedAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId String
+  period    String
+  amountIdr BigInt
+  status    InvoiceStatus @default(pending)
+  createdAt DateTime      @default(now())
+
+  @@index([companyId])
+}
+
+model LibraryItem {
+  id           String      @id @default(cuid())
+  name         String
+  type         LibraryType
+  sizeBytes    BigInt      @default(0)
+  color        String
+  url          String?
+  usedInCount  Int         @default(0)
+  company      Company?    @relation(fields: [companyId], references: [id])
+  companyId    String?
+
+  @@index([companyId])
+}
+
+model Competency {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String?
+  company     Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId   String?
+  createdAt   DateTime @default(now())
+
+  requirements CompetencyRequirement[]
+  assessments  CompetencyAssessment[]
+  courses      CourseCompetency[]
+
+  @@index([companyId])
+}
+
+model CompetencyRequirement {
+  id            String     @id @default(cuid())
+  competency    Competency @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  competencyId  String
+  department    String
+  requiredLevel Int
+  company       Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId     String
+
+  @@unique([competencyId, department])
+  @@index([companyId])
+}
+
+model CompetencyAssessment {
+  id           String           @id @default(cuid())
+  user         User             @relation("assessmentsSubject", fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  competency   Competency       @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  competencyId String
+  actualLevel  Int
+  source       AssessmentSource @default(manager)
+  assessedBy   User?            @relation("assessmentsGiven", fields: [assessedById], references: [id])
+  assessedById String?
+  assessedAt   DateTime         @default(now())
+
+  @@unique([userId, competencyId])
+  @@index([competencyId])
+}
+
+model CourseCompetency {
+  id           String     @id @default(cuid())
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId     String
+  competency   Competency @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  competencyId String
+
+  @@unique([courseId, competencyId])
+  @@index([competencyId])
+}
+
+model PlatformSetting {
+  key   String @id
+  value String
+}
+
+// Snapshot metrik bulanan — di-upsert lazily saat laporan dibuka, terakumulasi jadi data tren.
+// companyId "platform" = agregat lintas-tenant milik super admin.
+model MetricSnapshot {
+  id             String   @id @default(cuid())
+  companyId      String   @default("platform")
+  month          String // "YYYY-MM"
+  avgProgress    Int      @default(0)
+  activeLearners Int      @default(0)
+  mrrIdr         BigInt   @default(0)
+  createdAt      DateTime @default(now())
+
+  @@unique([companyId, month])
+}
