@@ -125,7 +125,7 @@ All seeded accounts use password **`password123`**.
 
 ---
 
-## 🌐 Deployment (free tier)
+## 🌐 Deployment
 
 | Layer | Service | Notes |
 |---|---|---|
