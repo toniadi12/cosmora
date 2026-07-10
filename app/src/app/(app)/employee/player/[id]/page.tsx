@@ -6,6 +6,7 @@ import { ChevronLeft, Play, SkipBack, SkipForward, CheckCircle2, FileQuestion } 
 import { Button } from "@/components/ui";
 import { Curriculum } from "@/components/employee/Curriculum";
 import { coursesApi, enrollmentsApi, assetUrl } from "@/lib/api";
+import { youtubeEmbedUrl } from "@/lib/video";
 import { useApi } from "@/lib/useApi";
 import { toCurriculum, activeLessonOf } from "@/lib/curriculum";
 import type { ApiCourseDetail } from "@/types";
@@ -60,7 +61,16 @@ export default function Player({ params }: { params: Promise<{ id: string }> }) 
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
-          {pos?.lesson.videoUrl ? (
+          {pos?.lesson.videoUrl && youtubeEmbedUrl(pos.lesson.videoUrl) ? (
+            <iframe
+              key={pos.lesson.id}
+              src={youtubeEmbedUrl(pos.lesson.videoUrl)!}
+              title={pos.lesson.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="aspect-video w-full rounded-[16px] bg-[#1a2320]"
+            />
+          ) : pos?.lesson.videoUrl ? (
             <video
               key={pos.lesson.id}
               controls

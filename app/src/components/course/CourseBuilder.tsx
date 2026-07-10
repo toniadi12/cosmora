@@ -6,6 +6,7 @@ import { ChevronLeft, Upload, Video, FileText, File, HelpCircle, Plus } from "lu
 import { cn } from "@/lib/cn";
 import { Toggle, Button, Badge } from "@/components/ui";
 import { coursesApi, libraryApi, assetUrl } from "@/lib/api";
+import { youtubeEmbedUrl } from "@/lib/video";
 import { useApi } from "@/lib/useApi";
 import { useAppStore } from "@/store/useAppStore";
 import type { ApiCourseDetail, ApiLessonDetail } from "@/types";
@@ -223,22 +224,44 @@ export function CourseBuilder({
 
               {contentType === "video" ? (
                 <div className="space-y-3">
-                  <div>
-                    <label className="mb-2 block text-xs font-semibold text-text-secondary">
-                      Video dari Konten Library
-                    </label>
-                    <select
-                      className={cn(selectClass, "w-full")}
-                      value={videoUrl}
-                      onChange={(e) => setVideoUrl(e.target.value)}
-                    >
-                      <option value="">Belum dipilih — upload dulu di Konten Library</option>
-                      {libraryVideos.map((v) => (
-                        <option key={v.id} value={v.url!}>{v.name}</option>
-                      ))}
-                    </select>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-text-secondary">
+                        Video dari Konten Library
+                      </label>
+                      <select
+                        className={cn(selectClass, "w-full")}
+                        value={libraryVideos.some((v) => v.url === videoUrl) ? videoUrl : ""}
+                        onChange={(e) => setVideoUrl(e.target.value)}
+                      >
+                        <option value="">Pilih dari library...</option>
+                        {libraryVideos.map((v) => (
+                          <option key={v.id} value={v.url!}>{v.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-text-secondary">
+                        Atau tempel link YouTube / URL video
+                      </label>
+                      <input
+                        value={videoUrl}
+                        onChange={(e) => setVideoUrl(e.target.value)}
+                        placeholder="https://youtube.com/watch?v=..."
+                        className="h-10 w-full rounded-[8px] border border-border-mid bg-white-off px-3 text-sm text-forest-dark placeholder:text-text-tertiary focus:border-forest-mid focus:outline-none"
+                      />
+                    </div>
                   </div>
-                  {videoUrl ? (
+                  {videoUrl && youtubeEmbedUrl(videoUrl) ? (
+                    <iframe
+                      key={videoUrl}
+                      src={youtubeEmbedUrl(videoUrl)!}
+                      title="Pratinjau video"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="aspect-video w-full rounded-[12px] bg-[#1a2320]"
+                    />
+                  ) : videoUrl ? (
                     <video
                       key={videoUrl}
                       controls
