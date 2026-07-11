@@ -12,6 +12,12 @@ export function createApp() {
   app.use(express.json());
 
   app.use("/uploads", express.static(UPLOADS_DIR));
+
+  // Root — info singkat untuk yang membuka URL API langsung
+  app.get("/", (_req, res) => {
+    res.json({ name: "Cosmora API", status: "ok", health: "/api/health" });
+  });
+
   app.use("/api", apiRouter);
 
   app.use(notFoundHandler);
