@@ -133,7 +133,7 @@ The live demo runs entirely serverless:
 
 | Layer | Service | Notes |
 |---|---|---|
-| Frontend | **Vercel** | Next.js, `NEXT_PUBLIC_API_URL` points to the API |
+| Frontend | **Vercel** | Next.js, `https://cosmora-lms.vercel.app/` points to the API |
 | API | **Vercel Serverless** (Singapore) | Express exported as a serverless handler (`api/api/index.js` + `vercel.json`); set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` |
 | Database | **Neon** (Singapore) | Serverless PostgreSQL with instant auto-wake |
 
