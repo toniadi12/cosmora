@@ -32,3 +32,6 @@ app/skills-lock.json
 
 # Internal docs (PRD, QA, planning) — not for public repo
 docs/
+
+# Vercel CLI link metadata
+.vercel/

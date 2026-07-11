@@ -10,6 +10,8 @@ A **multi-tenant B2B Learning Management System** for corporate training: five u
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)
 
+**🔗 Live demo: [cosmora-lms.vercel.app](https://cosmora-lms.vercel.app)** — try it with the demo accounts below.
+
 ---
 
 ## ✨ Feature Walkthrough
@@ -127,11 +129,15 @@ All seeded accounts use password **`password123`**.
 
 ## 🌐 Deployment
 
+The live demo runs entirely serverless:
+
 | Layer | Service | Notes |
 |---|---|---|
-| Frontend | **Vercel** | Set `NEXT_PUBLIC_API_URL` to the API URL |
-| API | **Render** (Web Service) | Build `npm run build`, start `npm start`; set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` |
-| Database | **Neon** | Serverless PostgreSQL with instant auto-wake |
+| Frontend | **Vercel** | Next.js, `NEXT_PUBLIC_API_URL` points to the API |
+| API | **Vercel Serverless** (Singapore) | Express exported as a serverless handler (`api/api/index.js` + `vercel.json`); set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` |
+| Database | **Neon** (Singapore) | Serverless PostgreSQL with instant auto-wake |
+
+The API also runs as a classic long-lived server (`npm start`) on any Node host — Render, Railway, a VPS — without code changes.
 
 ---
 
